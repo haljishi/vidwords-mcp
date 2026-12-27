@@ -8,10 +8,10 @@
 [![Add to Cursor](https://img.shields.io/badge/Add_to-Cursor-000000?style=for-the-badge)](https://cursor.com/en/install-mcp?name=vidwords&config=eyJ1cmwiOiJodHRwczovL3ZpZHdvcmRzLmNvbS9tY3AifQ%3D%3D)
 [![Add to VS Code](https://img.shields.io/badge/Add_to-VS_Code-0098FF?style=for-the-badge)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vidwords%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fvidwords.com%252Fmcp%2522%257D)
 
-A language model cannot watch a video. Point it at this endpoint and it gains fourteen tools for
+A language model cannot watch a video. Point it at this endpoint and it gains 23 tools for
 searching transcripts, searching the videos you have already saved, reading a video's **frames** —
-slides, charts, demos, on-screen text — and answering questions with citations that are verified
-before you see them.
+slides, charts, demos, on-screen text — answering questions with citations that are verified
+before you see them, and following channels for new uploads.
 
 No integration code. No scraping. No proxy pool.
 
@@ -32,7 +32,8 @@ manifest, configuration reference and issue tracker for that endpoint.
 **Most clients need no token at all.** The server speaks OAuth, so the client registers itself,
 sends you to VidWords to sign in, and stores a credential it refreshes on its own. You can create
 the account during that sign-in step. The free plan includes 25 Cloud Requests and 200 AI Units a
-month, so you can wire this up and use it before paying anything.
+month, plus 100 one-time Developer Requests for MCP and API calls (once per person, used first), so
+you can wire this up and use it before paying anything.
 
 ### Claude (claude.ai and Claude Desktop)
 
@@ -220,6 +221,9 @@ docker build -t vidwords-mcp .
 docker run --rm -i -e VIDWORDS_API_TOKEN=YOUR_API_TOKEN vidwords-mcp
 ```
 
+The proxy lists fourteen of the 23 tools: all but the nine marked † [below](#the-23-tools), which need
+a direct connection to the hosted endpoint.
+
 The tool schemas are declared inline in the proxy, so `initialize` and `tools/list` answer
 without any credentials. Resource discovery is also local; the upstream is contacted when a tool, prompt, or UI resource is requested.
 The proxy also exposes the analysis and account MCP Apps resources. Compatible hosts can render
@@ -249,7 +253,7 @@ Ready-made config files live in [`examples/`](./examples).
 
 ---
 
-## The fourteen tools
+## The 23 tools
 
 Two balances pay for them: a **Cloud Request** fetches one video's transcript, and **AI Units**
 pay for reading frames and for transcribing audio — a fresh frame analysis spends one of each kind:
@@ -266,13 +270,24 @@ fetch. Every metered result reports what it `charged`.
 | `list_library` | The account's saved videos, newest first, plus the latest finished analysis ID. | Free |
 | `list_analyses` | Saved AI Watch analyses with IDs, status and result links; supports pagination and video filtering. | Free |
 | `list_languages` | The caption tracks a video has, and which are auto-generated (the speech) versus uploaded (possibly translations). | Free |
-| `list_channel_videos` | Resolve a channel handle, URL or `UC…` id to its recent uploads. | 1 Cloud Request · Starter and up |
+| `list_channel_videos` | Resolve a channel handle, URL or `UC…` id to its recent uploads. | 1 Cloud Request · Starter and up, or a Bulk Pass |
 | `list_watchlists` | The account's Radar watchlists and how much each has recorded. | Free |
 | `watchlist_activity` | Newest uploads Radar has recorded for one watchlist. | Free |
+| `daily_brief` † | What the channels you follow published in the last day (or up to a week), with transcripts, in one call. | Listing free · 1 Cloud Request per new transcript |
+| `create_watchlist` † | Create a named Radar watchlist. Automatic analysis starts off. | Free |
+| `add_watchlist_channel` † | Monitor a channel URL, `@handle` or `UC…` id on a watchlist, up to 25 channels each. | Free |
+| `check_watchlist` † | Check a watchlist's channels for new uploads now. Never starts a paid analysis. | Free |
+| `update_watchlist` † | Rename or pause a watchlist; set digest emails, title filters and monthly analysis ceilings. | Free to change; automatic analysis, if turned on, is billed at the usual rates |
+| `preview_watchlist_filters` † | Test unsaved title filters against the latest 20 recorded uploads. | Free |
+| `remove_watchlist_channel` † | Stop monitoring one channel and delete its recorded history on that watchlist. | Free |
+| `delete_watchlist` † | Delete a watchlist with its channels and recorded videos. | Free |
+| `set_radar_paused` † | Pause or resume all Radar monitoring and digest emails for the account. | Free |
 | `account` | Plan and both balances, so the agent can price a job before running it. | Free |
 | `analyze_video` | Start a frame-level analysis — slides, charts, demos and on-screen text, not just captions. Returns an `analysisId` immediately. `mode` is `quick`, `smart`, `deep` or `auto`; Deep runs on any plan with enough AI Units. `estimateOnly: true` returns the price instead, without starting anything. | 1 Cloud Request, then AI Units per minute: Quick 2.8, Standard 4, Deep 30 · estimate free |
 | `get_analysis` | Read a finished analysis: overview, chapters, key points, timestamped evidence and steps. Omit `analysisId` to open the latest finished result. `waitSeconds` (up to 25) holds the call until it is ready instead of polling. | Free |
 | `ask_video` | Ask a question against a finished analysis. Citations are verified against stored evidence or dropped. | 6 AI Units per question |
+
+† Hosted endpoint only; the stdio proxy in this repository does not list it.
 
 ### Check the Library first
 
@@ -349,6 +364,11 @@ Each new video is billed at the usual 1 Cloud Request, and one unavailable video
 its own row rather than failing the call — the others were fetched and charged for, so you still
 get them.
 
+If you want the text files themselves rather than an answer, the website does that as one job:
+
+- [Playlist to text](https://vidwords.com/youtube-playlist-transcript?utm_source=github&utm_medium=readme&utm_campaign=mcp) saves every transcript in a playlist, in playlist order.
+- [Channel to text](https://vidwords.com/youtube-channel-to-text?utm_source=github&utm_medium=readme&utm_campaign=mcp) saves the transcripts of a channel's videos, one file per video or all in one.
+
 ### It reads the picture, not only the captions
 
 `analyze_video` looks at slides, charts, code samples and on-screen text that is never spoken
@@ -422,11 +442,11 @@ pulling a whole two-hour transcript into its context.
 
 - [Agent skill (SKILL.md)](skills/youtube-transcripts/SKILL.md)
 - [YouTube MCP server — overview](https://vidwords.com/resources/youtube-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=mcp)
-- [Setup in Claude Code](https://vidwords.com/resources/youtube-mcp-claude-code?utm_source=github&utm_medium=readme&utm_campaign=mcp)
-- [Setup in Claude Desktop](https://vidwords.com/resources/youtube-mcp-claude?utm_source=github&utm_medium=readme&utm_campaign=mcp)
-- [Setup in Cursor](https://vidwords.com/resources/youtube-mcp-cursor?utm_source=github&utm_medium=readme&utm_campaign=mcp)
-- [Setup in ChatGPT](https://vidwords.com/resources/youtube-mcp-chatgpt?utm_source=github&utm_medium=readme&utm_campaign=mcp)
-- [Setup in Codex CLI](https://vidwords.com/resources/youtube-mcp-codex?utm_source=github&utm_medium=readme&utm_campaign=mcp)
+- [Setup in Claude Code](https://vidwords.com/resources/youtube-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=mcp#claude-code)
+- [Setup in Claude Desktop](https://vidwords.com/resources/youtube-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=mcp#claude)
+- [Setup in Cursor](https://vidwords.com/resources/youtube-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=mcp#cursor)
+- [Setup in ChatGPT](https://vidwords.com/resources/youtube-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=mcp#chatgpt)
+- [Setup in Codex CLI](https://vidwords.com/resources/youtube-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=mcp#codex)
 - [REST API documentation](https://vidwords.com/api-docs?utm_source=github&utm_medium=readme&utm_campaign=mcp)
 
 ## Support
