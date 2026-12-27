@@ -110,7 +110,7 @@ this channel said about X" without a round trip per video:
 ```
 
 Get the ids from `list_channel_videos` first (1 Cloud Request; needs a Starter
-plan or better). Each new video in the list bills the usual 1 Cloud Request. If one video is
+plan or better, or a Bulk Pass). Each new video in the list bills the usual 1 Cloud Request. If one video is
 unavailable it comes back as its own row with an `error` — the rest were fetched
 and charged for, so read them rather than discarding the call.
 
@@ -158,6 +158,7 @@ is ready, instead of polling in a tight loop.
 | `search_transcript`, `get_transcript` | 1 Cloud Request per video the account does not have yet; free for one it does |
 | `search_library`, `list_library`, `list_analyses`, `list_languages`, `list_watchlists`, `watchlist_activity`, `account`, `get_analysis` | free |
 | `list_channel_videos` | 1 Cloud Request |
+| `translate_transcript` | 2 AI Units per started minute of video, only when it succeeds, plus 1 Cloud Request for a new video; `estimateOnly` and reopening are free |
 | `analyze_video` | 1 Cloud Request + AI Units per minute: Quick 2.8, Standard 4, Deep 30 (a captionless video costs nothing extra; `transcribeAudio: true` adds 3 per minute — see `maxAiUnits`); starting the same analysis again on the account (same video, mode and range) and `estimateOnly` are free |
 | `ask_video` | 6 AI Units per question |
 | audio transcription (`transcribeAudio`, `source: "audio"`) | 3 AI Units per minute of video, plus the Cloud Request |
@@ -175,8 +176,8 @@ recover instead of retrying blindly:
 - `invalid_timecode` — carries `field` and `value`. Fix the timecode and retry.
 - `invalid_id` — the string was not a YouTube URL or id. Re-read the user's input.
 - `language_unavailable` — the video has no track in the `lang` you asked for. It
-  carries `availableLanguages`; pick one, or offer `source: "audio"` if none is
-  auto-generated. Nothing was charged.
+  carries `availableLanguages`; pick one, offer `translate_transcript` (paid, any
+  language), or offer `source: "audio"` if none is auto-generated. Nothing was charged.
 - `audio_not_allowed` — transcribing audio needs a paid plan or purchased AI
   Units. Tell the user; do not retry.
 - `plan_required` — the account's plan does not include that call.
