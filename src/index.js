@@ -245,7 +245,7 @@ const TOOLS = [
   {
     "name": "list_channel_videos",
     "title": "List a channel’s recent videos",
-    "description": "Resolve a YouTube channel handle, URL or id to its recent uploads. Costs 1 Cloud Request. Requires the Starter plan or higher.",
+    "description": "Resolve a YouTube channel handle, URL or id to its recent uploads. Costs 1 Cloud Request. A Free account gets the channel’s newest 25; Starter and higher, or a Bulk Pass, up to 500.",
     "inputSchema": {
       "type": "object",
       "properties": {
