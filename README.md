@@ -270,7 +270,7 @@ fetch. Every metered result reports what it `charged`.
 | `list_library` | The account's saved videos, newest first, plus the latest finished analysis ID. | Free |
 | `list_analyses` | Saved AI Watch analyses with IDs, status and result links; supports pagination and video filtering. | Free |
 | `list_languages` | The caption tracks a video has, and which are auto-generated (the speech) versus uploaded (possibly translations). | Free |
-| `list_channel_videos` | Resolve a channel handle, URL or `UC…` id to its recent uploads. | 1 Cloud Request · Starter and up, or a Bulk Pass |
+| `list_channel_videos` | Resolve a channel handle, URL or `UC…` id to its recent uploads, with each one's views. A Free account gets the newest 25; Starter and up, or a Bulk Pass, up to 500. | 1 Cloud Request |
 | `list_watchlists` | The account's Radar watchlists and how much each has recorded. | Free |
 | `watchlist_activity` | Newest uploads Radar has recorded for one watchlist. | Free |
 | `daily_brief` † | What the channels you follow published in the last day (or up to a week), with transcripts, in one call. | Listing free · 1 Cloud Request per new transcript |
