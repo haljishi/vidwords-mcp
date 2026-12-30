@@ -383,6 +383,22 @@ what it is told without the scepticism a human reader applies.
 
 ---
 
+## Which AI writes what
+
+VidWords gives your assistant text from videos. Some of that text is written by another AI model,
+not by Claude, ChatGPT or the assistant you use. The result then says so in `writtenBy`.
+
+| What you get | Who writes it | What we send them |
+| --- | --- | --- |
+| The analysis of a video, and answers about it: `analyze_video`, `get_analysis`, `ask_video` | Gemini, run by Google | The public YouTube address, title, channel, chapters and captions. For an answer: your question, the saved analysis and the captions |
+| A translation: `translate_transcript` | gpt-oss-120b, run by Cerebras | The lines of the transcript and the two languages |
+| A transcript made from the sound, only when you ask for it: `get_transcript`, `search_transcript`, `translate_transcript`, `analyze_video` | A speech-to-text model run by DeepInfra, Cloudflare, Groq or ElevenLabs | The sound of the video |
+| Transcripts from captions, whole channels, daily brief, searches and lists | No AI model of ours. The captions come from YouTube, which makes some of them automatically | Nothing |
+| The answer you read in the chat | Your own assistant, for example Claude or ChatGPT | What the tools return |
+
+If you turn on automatic analysis for a watchlist, new videos are analyzed as in the first line. We
+do not send your name or your email address to these companies.
+
 ## Auth, cost and limits
 
 - **If you pasted a token: `Basic`, not `Bearer`.** The token is sent as-is; you do not base64-encode
