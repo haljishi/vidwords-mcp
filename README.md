@@ -13,7 +13,7 @@ searching transcripts, searching the videos you have already saved, reading a vi
 slides, charts, demos, on-screen text — answering questions with citations that are verified
 before you see them, and following channels for new uploads.
 
-No integration code. No scraping. No proxy pool.
+No integration code to write and nothing to host.
 
 ```
 https://vidwords.com/mcp
