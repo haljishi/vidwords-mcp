@@ -391,7 +391,7 @@ not by Claude, ChatGPT or the assistant you use. The result then says so in `wri
 | What you get | Who writes it | What we send them |
 | --- | --- | --- |
 | The analysis of a video, and answers about it: `analyze_video`, `get_analysis`, `ask_video` | Gemini, run by Google | The public YouTube address, title, channel, chapters and captions. For an answer: your question, the saved analysis and the captions |
-| A translation: `translate_transcript` | gpt-oss-120b, run by Cerebras | The lines of the transcript and the two languages |
+| A translation: `translate_transcript` | An AI model run by Cerebras | The lines of the transcript and the two languages |
 | A transcript made from the sound, only when you ask for it: `get_transcript`, `search_transcript`, `translate_transcript`, `analyze_video` | A speech-to-text model run by DeepInfra, Cloudflare, Groq or ElevenLabs | The sound of the video |
 | Transcripts from captions, whole channels, daily brief, searches and lists | No AI model of ours. The captions come from YouTube, which makes some of them automatically | Nothing |
 | The answer you read in the chat | Your own assistant, for example Claude or ChatGPT | What the tools return |
