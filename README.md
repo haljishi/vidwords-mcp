@@ -8,7 +8,7 @@
 [![Add to Cursor](https://img.shields.io/badge/Add_to-Cursor-000000?style=for-the-badge)](https://cursor.com/en/install-mcp?name=vidwords&config=eyJ1cmwiOiJodHRwczovL3ZpZHdvcmRzLmNvbS9tY3AifQ%3D%3D)
 [![Add to VS Code](https://img.shields.io/badge/Add_to-VS_Code-0098FF?style=for-the-badge)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vidwords%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fvidwords.com%252Fmcp%2522%257D)
 
-A language model cannot watch a video. Point it at this endpoint and it gains 23 tools for
+A language model cannot watch a video. Point it at this endpoint and it gains 24 tools for
 searching transcripts, searching the videos you have already saved, reading a video's **frames** —
 slides, charts, demos, on-screen text — answering questions with citations that are verified
 before you see them, and following channels for new uploads.
@@ -221,7 +221,7 @@ docker build -t vidwords-mcp .
 docker run --rm -i -e VIDWORDS_API_TOKEN=YOUR_API_TOKEN vidwords-mcp
 ```
 
-The proxy lists fourteen of the 23 tools: all but the nine marked † [below](#the-23-tools), which need
+The proxy lists fourteen of the 24 tools: all but the ten marked † [below](#the-24-tools), which need
 a direct connection to the hosted endpoint.
 
 The tool schemas are declared inline in the proxy, so `initialize` and `tools/list` answer
@@ -253,7 +253,7 @@ Ready-made config files live in [`examples/`](./examples).
 
 ---
 
-## The 23 tools
+## The 24 tools
 
 Two balances pay for them: a **Cloud Request** fetches one video's transcript, and **AI Units**
 pay for reading frames and for transcribing audio — a fresh frame analysis spends one of each kind:
@@ -270,7 +270,8 @@ fetch. Every metered result reports what it `charged`.
 | `list_library` | The account's saved videos, newest first, plus the latest finished analysis ID. | Free |
 | `list_analyses` | Saved AI Watch analyses with IDs, status and result links; supports pagination and video filtering. | Free |
 | `list_languages` | The caption tracks a video has, and which are auto-generated (the speech) versus uploaded (possibly translations). | Free |
-| `list_channel_videos` | Resolve a channel handle, URL or `UC…` id to its recent uploads. | 1 Cloud Request · Starter and up, or a Bulk Pass |
+| `list_channel_videos` | The newest uploads of a channel (handle, URL or `UC…` id), or its Shorts or past live streams: 25 on Free, up to 500 on Starter and up or with a Channel Pass. | 1 Cloud Request |
+| `bulk_transcripts` † | Every transcript of a channel (its videos, Shorts or past live streams), a playlist or a list of links as **one file**, or as a pack for a ChatGPT project, Claude or NotebookLM. The agent first says how many videos it is and what it uses, and starts only after you agree. The job goes on when the chat is closed. | Price check free · 1 Cloud Request per new video with captions · Free: the first 5 videos, once |
 | `list_watchlists` | The account's Radar watchlists and how much each has recorded. | Free |
 | `watchlist_activity` | Newest uploads Radar has recorded for one watchlist. | Free |
 | `daily_brief` † | What the channels you follow published in the last day (or up to a week), with transcripts, in one call. | Listing free · 1 Cloud Request per new transcript |
