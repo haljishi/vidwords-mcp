@@ -8,7 +8,7 @@
 [![Add to Cursor](https://img.shields.io/badge/Add_to-Cursor-000000?style=for-the-badge)](https://cursor.com/en/install-mcp?name=vidwords&config=eyJ1cmwiOiJodHRwczovL3ZpZHdvcmRzLmNvbS9tY3AifQ%3D%3D)
 [![Add to VS Code](https://img.shields.io/badge/Add_to-VS_Code-0098FF?style=for-the-badge)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vidwords%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fvidwords.com%252Fmcp%2522%257D)
 
-A language model cannot watch a video. Point it at this endpoint and it gains 25 tools for
+A language model cannot watch a video. Point it at this endpoint and it gains 26 tools for
 searching transcripts, searching the videos you have already saved, reading a video's **frames** —
 slides, charts, demos, on-screen text — answering questions with citations that are verified
 before you see them, and following channels for new uploads.
@@ -20,7 +20,12 @@ https://vidwords.com/mcp
 ```
 
 That URL is the whole configuration. Clients sign in over OAuth — no key to find or paste — and
-headless ones can send `Authorization: Basic <your-api-token>` instead.
+headless ones can send an API key instead, as `Authorization: Basic <your-api-token>` or
+`Authorization: Bearer <your-api-token>`.
+
+Need the transcripts of a whole channel or playlist as files? Ask your assistant for it
+(`bulk_transcripts`), or open `https://vidwords.com/bulk?channel=@HANDLE` in a browser. Listing the
+videos is free.
 
 Remote-only and hosted — there is nothing to install or self-host. This repository is the public
 manifest, configuration reference and issue tracker for that endpoint.
@@ -31,9 +36,9 @@ manifest, configuration reference and issue tracker for that endpoint.
 
 **Most clients need no token at all.** The server speaks OAuth, so the client registers itself,
 sends you to VidWords to sign in, and stores a credential it refreshes on its own. You can create
-the account during that sign-in step. The free plan includes 25 Cloud Requests and 200 AI Units a
-month, plus 100 one-time Developer Requests for MCP and API calls (once per person, used first), so
-you can wire this up and use it before paying anything.
+the account during that sign-in step. The free plan includes 25 transcripts and 200 AI Units a
+month, plus 100 welcome transcripts for assistants and the API (once per person, used first), so you
+can wire this up and use it before paying anything.
 
 ### Claude (claude.ai and Claude Desktop)
 
@@ -192,8 +197,14 @@ env_http_headers = { "Authorization" = "VIDWORDS_MCP_AUTH" }
 export VIDWORDS_MCP_AUTH="Basic YOUR_API_TOKEN"
 ```
 
-> Do **not** use `bearer_token_env_var`. It is the obvious-looking field, but it sends
-> `Authorization: Bearer <value>` and this server authenticates with **Basic**.
+Or let Codex build the header. `bearer_token_env_var` sends `Authorization: Bearer <value>`, which
+this server takes too; the variable then holds the key alone, without `Basic`:
+
+```toml
+[mcp_servers.vidwords]
+url = "https://vidwords.com/mcp"
+bearer_token_env_var = "VIDWORDS_API_TOKEN"
+```
 
 ### Clients without custom-header support, and Docker
 
@@ -221,7 +232,7 @@ docker build -t vidwords-mcp .
 docker run --rm -i -e VIDWORDS_API_TOKEN=YOUR_API_TOKEN vidwords-mcp
 ```
 
-The proxy lists fourteen of the 25 tools: all but the eleven marked † [below](#the-25-tools), which need
+The proxy lists fourteen of the 26 tools: all but the twelve marked † [below](#the-26-tools), which need
 a direct connection to the hosted endpoint.
 
 The tool schemas are declared inline in the proxy, so `initialize` and `tools/list` answer
@@ -253,29 +264,30 @@ Ready-made config files live in [`examples/`](./examples).
 
 ---
 
-## The 25 tools
+## The 26 tools
 
-Two balances pay for them: a **Cloud Request** fetches one video's transcript, and **AI Units**
-pay for reading frames and for transcribing audio — a fresh frame analysis spends one of each kind:
-1 Cloud Request for its transcript, plus AI Units per minute of video. A video the account has already fetched is in
+Two balances pay for them. **Transcripts**: reading one new video uses one. **AI Units** pay for
+reading frames, for transcribing audio and for what an AI model writes. A fresh frame analysis uses
+both: 1 transcript, plus AI Units per minute of video. A video the account has already fetched is in
 its Library, and **reading it again is free** — another time range, another page, a search after a
 fetch. Every metered result reports what it `charged`.
 
 | Tool | What it does | Cost |
 | --- | --- | --- |
-| `search_transcript` | Find where a video discusses something. Takes one video **or a list of up to 25**, so one call can answer a question across a whole channel. Returns the matching moments with timestamps, quoted context, and `youtube.com/watch?v=…&t=…s` deep links. Optional `from`/`to`. | 1 Cloud Request per new video |
-| `get_transcript` | Transcript text for up to 25 videos, or the span between two timecodes. `lang` picks a caption track, `maxChars` pages a long transcript, `source: "audio"` transcribes the speech itself. | 1 Cloud Request per new video |
-| `translate_transcript` | A video's transcript translated by AI into **any** language, line for line: every line keeps its timestamp, so it reads, cites and downloads like the original. For a language the video has no captions in (`get_transcript` then answers `language_unavailable` with an `aiTranslation` offer), or to translate an audio transcription. `estimateOnly: true` returns the price without translating. | 2 AI Units per started minute of video, only when it succeeds; reopening is free · plus 1 Cloud Request for a new video |
+| `search_transcript` | Find where a video discusses something. Takes one video **or a list of up to 25**, so one call can answer a question across a whole channel. Returns the matching moments with timestamps, quoted context, and `youtube.com/watch?v=…&t=…s` deep links. Optional `from`/`to`. | 1 transcript per new video |
+| `get_transcript` | Transcript text for up to 25 videos, or the span between two timecodes. `lang` picks a caption track, `maxChars` pages a long transcript, `source: "audio"` transcribes the speech itself. | 1 transcript per new video |
+| `translate_transcript` | A video's transcript translated by AI into **any** language, line for line: every line keeps its timestamp, so it reads, cites and downloads like the original. For a language the video has no captions in (`get_transcript` then answers `language_unavailable` with an `aiTranslation` offer), or to translate an audio transcription. `estimateOnly: true` returns the price without translating. | 2 AI Units per started minute of video, only when it succeeds; reopening is free · plus 1 transcript for a new video |
 | `search_library` | Full-text search across every transcript the account has already saved, with timestamps and deep links. | Free |
 | `list_library` | The account's saved videos, newest first, plus the latest finished analysis ID. | Free |
 | `list_analyses` | Saved AI Watch analyses with IDs, status and result links; supports pagination and video filtering. | Free |
+| `write_posts` † | A LinkedIn post, a thread, a newsletter and word-for-word quotes with their moments, written from one video. Meant for your own videos; from somebody else's, name the source. | 16 AI Units for all parts together, only when they are written, plus 1 transcript for a new video; the same video, brief and language opens free |
 | `list_languages` | The caption tracks a video has, and which are auto-generated (the speech) versus uploaded (possibly translations). | Free |
 | `find_videos` † | Up to 20 YouTube videos on a topic, for when no link is given. | 1 transcript, or nothing if none is found. Reading one costs 1 more |
-| `list_channel_videos` | The newest uploads of a channel (handle, URL or `UC…` id), or its Shorts or past live streams: 25 on Free, up to 500 on Starter and up or with a Channel Pass. | 1 Cloud Request |
-| `bulk_transcripts` † | Every transcript of a channel (its videos, Shorts or past live streams), a playlist or a list of links as **one file**, or as a pack for a ChatGPT project, Claude or NotebookLM. The agent first says how many videos it is and what it uses, and starts only after you agree. The job goes on when the chat is closed. | Price check free · 1 Cloud Request per new video with captions · Free: the first 5 videos, once |
+| `list_channel_videos` | The newest uploads of a channel (handle, URL or `UC…` id), or its Shorts or past live streams: 25 on Free, up to 500 on Starter and up or with a Channel Pass. | 1 transcript |
+| `bulk_transcripts` † | Every transcript of a channel (its videos, Shorts or past live streams), a playlist or a list of links as **one file**, or as a pack for a ChatGPT project, Claude or NotebookLM. The agent first says how many videos it is and what it uses, and starts only after you agree. The job goes on when the chat is closed. | Price check free · 1 transcript per new video with captions · Free: the first 5 videos, once |
 | `list_watchlists` | The account's Radar watchlists and how much each has recorded. | Free |
 | `watchlist_activity` | Newest uploads Radar has recorded for one watchlist. | Free |
-| `daily_brief` † | What the channels you follow published in the last day (or up to a week), with transcripts, in one call. | Listing free · 1 Cloud Request per new transcript |
+| `daily_brief` † | What the channels you follow published in the last day (or up to a week), with transcripts, in one call. | Listing free · 1 transcript per new video |
 | `create_watchlist` † | Create a named Radar watchlist. Automatic analysis starts off. | Free |
 | `add_watchlist_channel` † | Monitor a channel URL, `@handle` or `UC…` id on a watchlist, up to 25 channels each. | Free |
 | `check_watchlist` † | Check a watchlist's channels for new uploads now. Never starts a paid analysis. | Free |
@@ -285,7 +297,7 @@ fetch. Every metered result reports what it `charged`.
 | `delete_watchlist` † | Delete a watchlist with its channels and recorded videos. | Free |
 | `set_radar_paused` † | Pause or resume all Radar monitoring and digest emails for the account. | Free |
 | `account` | Plan and both balances, so the agent can price a job before running it. | Free |
-| `analyze_video` | Start a frame-level analysis — slides, charts, demos and on-screen text, not just captions. Returns an `analysisId` immediately. `mode` is `quick`, `smart`, `deep` or `auto`; Deep runs on any plan with enough AI Units. `estimateOnly: true` returns the price instead, without starting anything. | 1 Cloud Request, then AI Units per minute: Quick 2.8, Standard 4, Deep 30 · estimate free |
+| `analyze_video` | Start a frame-level analysis — slides, charts, demos and on-screen text, not just captions. Returns an `analysisId` immediately. `mode` is `quick`, `smart`, `deep` or `auto`; Deep runs on any plan with enough AI Units. `estimateOnly: true` returns the price instead, without starting anything. | 1 transcript, then AI Units per minute: Quick 2.8, Standard 4, Deep 30 · estimate free |
 | `get_analysis` | Read a finished analysis: overview, chapters, key points, timestamped evidence and steps. Omit `analysisId` to open the latest finished result. `waitSeconds` (up to 25) holds the call until it is ready instead of polling. | Free |
 | `ask_video` | Ask a question against a finished analysis. Citations are verified against stored evidence or dropped. | 6 AI Units per question |
 
@@ -299,7 +311,7 @@ watched last week say about pricing" without spending anything, and without the 
 
 ### Prefer `search_transcript` over `get_transcript`
 
-Both cost one Cloud Request per new video, so there is no billing reason to choose. The reason is context.
+Both use one transcript per new video, so there is no billing reason to choose. The reason is context.
 Ask "what did this two-hour interview say about pricing?" and `get_transcript` returns roughly
 20,000 words, of which perhaps 300 are about pricing — those 300 now compete for attention with
 19,700 that are not, and the answer gets worse, slower and more expensive to generate.
@@ -345,7 +357,7 @@ why it is the track it is:
   `language_unavailable` with the `availableLanguages` it does have, and charges nothing.
 - `source: "audio"` transcribes what is said instead of reading captions — the way to get the
   original words when every caption is a translation. It is priced like any audio transcription
-  (3 AI Units per minute of video, on top of the Cloud Request) and passing it is the consent.
+  (3 AI Units per minute of video, on top of the transcript) and passing it is the consent.
 
 - No track in the language you want, and YouTube cannot translate into it? `translate_transcript`
   translates the transcript with AI into any language, timestamps kept (2 AI Units per started
@@ -362,7 +374,7 @@ X" without a round trip per video. Get the ids from `list_channel_videos` first:
 { "video": ["VIDEO_ID_1", "VIDEO_ID_2", "VIDEO_ID_3"], "query": "pricing" }
 ```
 
-Each new video is billed at the usual 1 Cloud Request, and one unavailable video is reported in
+Each new video uses the usual 1 transcript, and one unavailable video is reported in
 its own row rather than failing the call — the others were fetched and charged for, so you still
 get them.
 
@@ -393,6 +405,7 @@ not by Claude, ChatGPT or the assistant you use. The result then says so in `wri
 | What you get | Who writes it | What we send them |
 | --- | --- | --- |
 | The analysis of a video, and answers about it: `analyze_video`, `get_analysis`, `ask_video` | Gemini, run by Google | The public YouTube address, title, channel, chapters and captions. For an answer: your question, the saved analysis and the captions |
+| Posts from a video: `write_posts` | Gemini, run by Google | The title and the transcript, what you said about the readers, the goal and the tone, and your analysis of the video if you have one |
 | A translation: `translate_transcript` | An AI model run by Cerebras | The lines of the transcript and the two languages |
 | A transcript made from the sound, only when you ask for it: `get_transcript`, `search_transcript`, `translate_transcript`, `analyze_video` | A speech-to-text model run by DeepInfra, Cloudflare, Groq or ElevenLabs | The sound of the video |
 | Transcripts from captions, whole channels, daily brief, searches and lists | No AI model of ours. The captions come from YouTube, which makes some of them automatically | Nothing |
@@ -403,13 +416,12 @@ do not send your name or your email address to these companies.
 
 ## Auth, cost and limits
 
-- **If you pasted a token: `Basic`, not `Bearer`.** The token is sent as-is; you do not base64-encode
-  a `user:pass` pair. Clients that signed in carry their own credential and this does not apply.
+- **If you pasted a token: `Basic` or `Bearer`, both work.** The token is sent as-is; you do not
+  base64-encode a `user:pass` pair. Clients that signed in carry their own credential and this does not apply.
 - **Verify your email first.** Until you click the verification link every call returns `403`
   with `{"error":"email_unverified"}` — the most common first-call failure on a new account.
-- **Balances are shared** with the REST API and the website. One Cloud Request is one new
-  transcript; frame analysis spends 1 Cloud Request plus AI Units, and audio transcription spends
-  AI Units on top of its Cloud Request. A run refused before it
+- **Balances are shared** with the REST API and the website. Each new video uses 1
+  transcript; frame analysis adds AI Units per minute, and so does audio transcription. A run refused before it
   starts costs nothing, and `analyze_video` with `estimateOnly: true` quotes the price for free.
 - **Rate limit per minute, by plan:** Free 60, Starter 200, Pro 500, Team 1,000 requests. The
   server is stateless, so a client re-runs `initialize` before every call and one tool call is
